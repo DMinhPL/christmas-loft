@@ -1,0 +1,2153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Christmas loft</title>
+    <meta
+      name="claude:search"
+      content="An interactive illustrated Christmas loft seen from above, like a storybook page. A girl lies on a patterned rug reading, swinging her feet and turning pages, beside a twinkling Christmas tree and a log fire, while snow falls outside the window. Tap the tree, fire, window or girl; adjust lights, flames and snow; play fire sounds, and paste a YouTube link for music. Cozy ambience scene, lofi room."
+    />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Patrick+Hand&family=Patrick+Hand+SC&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #ffeeda;
+        --wood: #26120a;
+        --ember: #ff9e40;
+        --red: #a81f27;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #1a0c06;
+        color: var(--ink);
+        font:
+          400 16px/1.45 'Be Vietnam Pro',
+          system-ui,
+          sans-serif;
+      }
+      #far {
+        position: fixed;
+        inset: -60px;
+        background: url(poster.jpg) center 45% / cover;
+        filter: blur(34px) brightness(0.5);
+      }
+      #room {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+      #room.wide {
+        -webkit-mask: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000);
+        mask: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000);
+      }
+      #room img,
+      #room canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #view {
+        cursor: default;
+        touch-action: none;
+      }
+      h1 {
+        position: fixed;
+        left: 20px;
+        top: 14px;
+        margin: 0;
+        font:
+          400 clamp(28px, 3.6vw, 46px)/1.1 'Patrick Hand SC',
+          Georgia,
+          serif;
+        text-shadow: 0 2px 14px #000a;
+        pointer-events: none;
+      }
+      #say {
+        position: fixed;
+        left: 50%;
+        bottom: 104px;
+        transform: translateX(-50%);
+        margin: 0;
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: #1a0c06d9;
+        text-align: center;
+        width: max-content;
+        max-width: calc(100% - 32px);
+        transition: opacity 0.4s;
+        pointer-events: none;
+      }
+      #say.off {
+        opacity: 0;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        background: none;
+        border: 0;
+        border-radius: 12px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ember);
+        outline-offset: 2px;
+      }
+      #dock {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 4px;
+        width: min(560px, calc(100% - 24px));
+        padding: 6px;
+        border-radius: 18px;
+        background: #26120aeb;
+      }
+      #dock button {
+        flex: 1;
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        padding: 7px 2px;
+        font-size: 13px;
+      }
+      #dock button:hover,
+      #panel button:hover {
+        background: #ffffff14;
+      }
+      #dock svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #dock [aria-pressed='true'] {
+        color: #ffbe72;
+      }
+      #dock [aria-pressed='false'] {
+        opacity: 0.72;
+      }
+      #dock [aria-expanded='true'] {
+        background: #ffffff1f;
+      }
+      #panel {
+        position: fixed;
+        right: max(12px, calc(50% - 280px));
+        bottom: 98px;
+        width: min(340px, calc(100% - 24px));
+        max-height: calc(100% - 120px);
+        overflow-y: auto;
+        padding: 16px;
+        border-radius: 18px;
+        background: #26120af5;
+      }
+      #panel[hidden] {
+        display: none;
+      }
+      #panel label {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        align-items: center;
+      }
+      #panel input {
+        width: 100%;
+        height: 44px;
+        margin: 0;
+        accent-color: var(--ember);
+        cursor: pointer;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      .row button {
+        flex: 1;
+        padding: 0 6px;
+        background: #ffffff12;
+      }
+      #panel .row button[aria-pressed='true'] {
+        background: var(--red);
+      }
+      .row.end {
+        margin: 8px 0 0;
+      }
+      body.bare h1,
+      body.bare #dock,
+      body.bare #panel {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      #turn {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #1a0c06e6;
+        text-align: center;
+      }
+      #turn[hidden] {
+        display: none;
+      }
+      #turn svg {
+        width: 150px;
+        height: 150px;
+        fill: none;
+        stroke: #ffbe72;
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #ph {
+        transform-origin: 60px 60px;
+        animation: tilt 3.2s ease-in-out infinite;
+      }
+      @keyframes tilt {
+        0%,
+        25% {
+          transform: rotate(0);
+        }
+        55%,
+        85% {
+          transform: rotate(-90deg);
+        }
+        100% {
+          transform: rotate(0);
+        }
+      }
+      #turn h2 {
+        margin: 12px 0 6px;
+        font:
+          400 30px/1.15 'Patrick Hand SC',
+          Georgia,
+          serif;
+      }
+      #turn p {
+        margin: 0 auto 20px;
+        max-width: 30ch;
+      }
+      #turn button {
+        padding: 0 22px;
+        background: #ffffff1f;
+      }
+      #dock {
+        bottom: max(16px, env(safe-area-inset-bottom));
+      }
+      h1 {
+        left: max(20px, env(safe-area-inset-left));
+      }
+      .short h1 {
+        font-size: 22px;
+        top: 8px;
+      }
+      .short #dock {
+        left: auto;
+        right: max(12px, env(safe-area-inset-right));
+        transform: none;
+        width: auto;
+        padding: 4px;
+        gap: 0;
+        bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      .short #dock button {
+        flex: none;
+        width: 48px;
+        padding: 4px 2px;
+        font-size: 0;
+        min-height: 44px;
+        align-content: center;
+      }
+      .short #panel,
+      .short #tunes {
+        right: max(12px, env(safe-area-inset-right));
+        bottom: 68px;
+        max-height: calc(100% - 78px);
+        width: min(400px, calc(100% - 24px));
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #ph {
+          animation: none;
+          transform: rotate(-90deg);
+        }
+      }
+      #tunes {
+        position: fixed;
+        right: max(12px, calc(50% - 280px));
+        bottom: 98px;
+        z-index: 2;
+        width: min(360px, calc(100% - 24px));
+        max-height: calc(100% - 120px);
+        overflow-y: auto;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: #26120af5;
+      }
+      #tunes[hidden] {
+        display: none;
+      }
+      #tunes[hidden]:has(iframe) {
+        display: block;
+        visibility: hidden;
+      }
+      #tubeform label {
+        display: block;
+        margin: 0 2px 8px;
+        font-weight: 600;
+      }
+      #tubeform > div {
+        display: flex;
+        gap: 6px;
+      }
+      #tubeurl {
+        flex: 1;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid #ffffff4d;
+        border-radius: 12px;
+        background: #0000004d;
+      }
+      #tubeurl::placeholder {
+        color: #ffeedaa6;
+      }
+      #tubego,
+      #tubeopen {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 12px;
+        background: var(--red);
+        color: var(--ink);
+        text-decoration: none;
+      }
+      #tubego[hidden],
+      #tubeopen[hidden] {
+        display: none;
+      }
+      #song {
+        margin: 10px 2px 0;
+        font-size: 14px;
+      }
+      #song:empty {
+        display: none;
+      }
+      #song a {
+        color: #ffbe72;
+        font-weight: 600;
+      }
+      #tubeslot iframe {
+        display: block;
+        width: 100%;
+        height: 200px;
+        margin-top: 12px;
+        border: 0;
+        border-radius: 12px;
+      }
+      #tubectl {
+        margin-top: 8px;
+      }
+      #tubectl[hidden] {
+        display: none;
+      }
+      #tubectl label {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        align-items: center;
+      }
+      #tubectl input {
+        width: 100%;
+        height: 44px;
+        margin: 0;
+        accent-color: var(--ember);
+      }
+      #tubectl button {
+        width: 100%;
+        background: #ffffff14;
+      }
+      #dock .on {
+        color: #ffbe72;
+      }
+      /* ---- the card on the table ---- */
+      #letter {
+        position: absolute;
+        width: 6.4%;
+        height: 4.8%;
+        min-height: 0;
+        transform: translate(-50%, -50%) rotate(-10deg);
+        padding: 0;
+        border-radius: 8px;
+      }
+      #letter::before {
+        content: '';
+        position: absolute;
+        inset: -18%;
+        border-radius: 14px;
+        box-shadow: 0 0 14px 5px #ffd27acc;
+        opacity: 0;
+        animation: call 3.6s ease-in-out infinite;
+      }
+      #letter:hover::before {
+        opacity: 1;
+        animation: none;
+      }
+      #letter::after {
+        content: '';
+        position: absolute;
+        inset: -9px;
+      }
+      @keyframes call {
+        0%,
+        55%,
+        100% {
+          opacity: 0;
+        }
+        78% {
+          opacity: 0.85;
+        }
+      }
+      .bare #letter {
+        display: none;
+      }
+      #cardbox {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #3a1a18;
+        overflow: hidden;
+      }
+      #cardbox::backdrop {
+        background: #140805d1;
+      }
+      #cardx {
+        position: absolute;
+        right: max(14px, env(safe-area-inset-right));
+        top: 14px;
+        z-index: 9;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        background: #26120aeb;
+      }
+      #cardx svg {
+        width: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+      }
+      #desk {
+        --cw: min(350px, 42vw);
+        --ch: min(480px, 82vh);
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        perspective: 1600px;
+      }
+      #env {
+        position: relative;
+        width: calc(var(--cw) * 1.07);
+        height: calc(var(--ch) * 1.05);
+        transition: transform 1s cubic-bezier(0.3, 0.7, 0.3, 1);
+      }
+      #env > svg,
+      .flap {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transition:
+          transform 1s cubic-bezier(0.5, 0, 0.4, 1),
+          opacity 0.7s;
+      }
+      #env path {
+        stroke: #4a1a1c;
+        stroke-width: 2.5;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+      }
+      .back path {
+        fill: #b9966a;
+      }
+      .pocket path {
+        fill: #e6d1a6;
+      }
+      #env .only {
+        fill: none;
+        stroke-width: 1.5;
+        opacity: 0.55;
+      }
+      .back {
+        z-index: 1;
+      }
+      .pocket {
+        z-index: 3;
+        filter: drop-shadow(0 -2px 3px #0003);
+      }
+      .flap {
+        z-index: 4;
+        height: 51%;
+        bottom: auto;
+        transform-origin: 50% 0;
+        transition:
+          transform 0.8s cubic-bezier(0.5, 0, 0.4, 1),
+          opacity 0.7s,
+          z-index 0s 0.4s;
+      }
+      .flap svg {
+        width: 100%;
+        height: 100%;
+      }
+      .flap path {
+        fill: #f2e2bd;
+      }
+      #seal {
+        position: absolute;
+        left: 50%;
+        top: 96%;
+        width: 84px;
+        height: 84px;
+        margin: -54px 0 0 -42px;
+        padding: 0;
+        border: 3px solid #4a1214;
+        border-radius: 47% 53% 50% 50%/52% 48% 54% 46%;
+        background: radial-gradient(
+          circle at 34% 28%,
+          #e0564c 0 9%,
+          #b3242a 34%,
+          #8f191f
+        );
+        color: #ffe9d2;
+        font:
+          400 21px/1 'Patrick Hand',
+          cursive;
+        transition:
+          opacity 0.25s,
+          transform 0.25s;
+        box-shadow: 0 3px 0 #4a121466;
+      }
+      #seal:hover {
+        background: radial-gradient(
+          circle at 34% 28%,
+          #ec6a5e 0 9%,
+          #c22c32 34%,
+          #9c1d23
+        );
+        transform: scale(1.05);
+      }
+      #leaf {
+        position: absolute;
+        z-index: 2;
+        left: 3.3%;
+        top: 2.4%;
+        width: var(--cw);
+        height: var(--ch);
+        transform-style: preserve-3d;
+        transition: transform 1.1s cubic-bezier(0.4, 0, 0.3, 1);
+      }
+      .page {
+        position: absolute;
+        inset: 0;
+        border: 2.5px solid #4a1a1c;
+        border-radius: 5px;
+        background: #f7ecd2;
+        background-image: repeating-linear-gradient(
+          118deg,
+          #8a5a3a0d 0 1px,
+          #0000 1px 9px
+        );
+        backface-visibility: hidden;
+      }
+      .flip {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transform-origin: 0 50%;
+        transition:
+          transform 1.3s cubic-bezier(0.45, 0, 0.3, 1),
+          opacity 0.5s 0.7s;
+      }
+      .lining {
+        transform: rotateY(180deg);
+        display: grid;
+        place-items: center;
+      }
+      .lining svg {
+        width: 46%;
+        fill: none;
+        stroke: #54734f;
+        stroke-width: 2.6;
+        stroke-linecap: round;
+      }
+      .lining circle {
+        fill: #b3242a;
+        stroke: #4a1a1c;
+      }
+      .front {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        padding: 7% 7% 5%;
+      }
+      .front svg {
+        width: 100%;
+        height: 100%;
+      }
+      .front .ln path {
+        stroke: #3a1518;
+        stroke-width: 3;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      #c-cover {
+        margin: 8px 0 0;
+        text-align: center;
+        font:
+          400 clamp(22px, calc(var(--cw) * 0.1), 36px)/1.1 'Patrick Hand SC',
+          'Patrick Hand',
+          cursive;
+        color: #a02228;
+        overflow-wrap: anywhere;
+      }
+      #words {
+        position: absolute;
+        inset: 0;
+        padding: 9% 9% 8%;
+        overflow-y: auto;
+        font:
+          400 clamp(17px, calc(var(--cw) * 0.062), 22px)/1.45 'Patrick Hand',
+          cursive;
+        overscroll-behavior: contain;
+      }
+      #words p {
+        margin: 0 0 0.8em;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      #words p:empty {
+        display: none;
+      }
+      #c-to {
+        font-size: 1.2em;
+        color: #a02228;
+      }
+      #c-from {
+        text-align: right;
+        color: #a02228;
+      }
+      /* closed -> a: the flap lifts -> b: the card is drawn out -> c: it opens */
+      #env {
+        animation: arrive 0.7s cubic-bezier(0.2, 0.8, 0.3, 1.1) backwards;
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0;
+          transform: translate(-26vw, 30vh) scale(0.12) rotate(-14deg);
+        }
+      }
+      .a .flap,
+      .b .flap,
+      .c .flap {
+        transform: rotateX(180deg);
+        z-index: 0;
+      }
+      .a #seal,
+      .b #seal,
+      .c #seal {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .b #leaf {
+        transform: translateY(-62%);
+      }
+      .b #env {
+        transform: translateY(34%);
+      }
+      .c #leaf {
+        z-index: 6;
+        transform: translateX(50%);
+      }
+      .c .back,
+      .c .pocket,
+      .c .flap {
+        opacity: 0;
+        transform: translateY(90%);
+      }
+      .c .flap {
+        transform: translateY(200%);
+      }
+      .c .flip {
+        transform: rotateY(-180deg);
+      }
+      @media (max-width: 600px) and (orientation: portrait) {
+        #desk {
+          --cw: min(82vw, 370px);
+          --ch: min(66vh, 540px);
+        }
+        .c #leaf {
+          transform: none;
+        }
+        .c .flip {
+          opacity: 0;
+          pointer-events: none;
+        }
+      }
+      .c .flip {
+        pointer-events: none;
+      }
+      .c .front {
+        visibility: hidden;
+        transition: visibility 0s 0.65s;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #letter::before {
+          animation: none;
+          opacity: 0.6;
+        }
+        #env {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="far"></div>
+    <main id="room">
+      <img
+        src="poster.jpg"
+        alt="A loft on Christmas night, seen from above: a girl lies on a rug reading a book and a small ginger cat sleeps by the fire, next to a record player, near a lit Christmas tree, a brick fireplace and a big window with snow falling outside"
+      /><canvas id="view" aria-hidden="true"></canvas
+      ><button
+        id="letter"
+        aria-label="Open the Christmas card on the table"
+        style="left: 13.287%; top: 87.904%"
+      ></button>
+    </main>
+    <h1>Christmas loft</h1>
+    <p id="say" role="status">
+      Tap the tree, the fire, the window, the cat, the record player or the
+      letter
+    </p>
+    <section id="panel" aria-label="Adjust" hidden>
+      <div class="row" id="moods">
+        <button data-mood="cozy">Cozy</button
+        ><button data-mood="late">Late night</button
+        ><button data-mood="party">Festive</button>
+      </div>
+      <label for="s-lamp"
+        >Lights<input id="s-lamp" type="range" min="0" max="150"
+      /></label>
+      <label for="s-heat"
+        >Fire<input id="s-heat" type="range" min="0" max="150"
+      /></label>
+      <label for="s-snow"
+        >Snow<input id="s-snow" type="range" min="0" max="150"
+      /></label>
+      <label for="s-vol"
+        >Sound<input id="s-vol" type="range" min="0" max="100"
+      /></label>
+      <div class="row end">
+        <button id="pause">Pause</button
+        ><button id="bare">Hide controls</button>
+      </div>
+      <div class="row end">
+        <button id="fit">Fill screen</button
+        ><button id="full">Full screen</button>
+      </div>
+    </section>
+    <div id="turn" role="dialog" aria-label="Turn your phone sideways" hidden>
+      <div>
+        <svg viewBox="0 0 120 120">
+          <g id="ph">
+            <rect x="38" y="20" width="44" height="80" rx="8" />
+            <path d="M54 91h12" />
+          </g>
+          <path d="M100 44a46 46 0 0 0-30-28M100 44l3-13M100 44l-13-2" />
+        </svg>
+        <h2>Turn your phone sideways</h2>
+        <p>
+          The loft is a wide scene. It looks best with your phone held sideways.
+        </p>
+        <button id="stay">Keep it upright</button>
+      </div>
+    </div>
+    <section id="tunes" aria-label="Music" hidden>
+      <form id="tubeform" novalidate>
+        <label for="tubeurl">Paste a YouTube link</label>
+        <div>
+          <input
+            id="tubeurl"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            placeholder="youtube.com/watch?v=…"
+          /><button id="tubego">Play</button
+          ><a id="tubeopen" target="_blank" rel="noopener noreferrer" hidden
+            >Play</a
+          >
+        </div>
+      </form>
+      <p id="song" role="status"></p>
+      <div id="tubeslot"></div>
+      <div id="tubectl" hidden>
+        <label for="s-song"
+          >Volume<input id="s-song" type="range" min="0" max="100" /></label
+        ><button id="tubestop">Stop music</button>
+      </div>
+    </section>
+    <dialog id="cardbox" aria-label="Christmas card">
+      <button id="cardx" aria-label="Close the card">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+      <div id="desk">
+        <div id="env">
+          <svg class="back" viewBox="0 0 100 130" preserveAspectRatio="none">
+            <path d="M1 1H99V129H1Z" />
+          </svg>
+          <div id="leaf">
+            <div class="page inside">
+              <div id="words" tabindex="0">
+                <p id="c-to"></p>
+                <p id="c-message"></p>
+                <p id="c-from"></p>
+              </div>
+            </div>
+            <div class="flip">
+              <div class="page front">
+                <svg viewBox="0 0 240 250" aria-hidden="true">
+                  <rect
+                    x="22"
+                    y="12"
+                    width="196"
+                    height="226"
+                    rx="6"
+                    fill="#27324f"
+                  />
+                  <circle cx="172" cy="54" r="18" fill="#f3e3ae" />
+                  <path
+                    d="M22 190q50-26 98-10t98-8v60a6 6 0 0 1-6 6H28a6 6 0 0 1-6-6z"
+                    fill="#dfe6f2"
+                  />
+                  <g class="ln">
+                    <path
+                      d="M104 74l30 38h-14l26 34h-16l30 38H48l30-38H62l26-34H74z"
+                      fill="#45704a"
+                    />
+                    <path d="M98 184h12v16H98z" fill="#7a4a30" />
+                    <path
+                      d="M104 58l5 10 11 1.500-8 7.500 2 11-10-5.500-10 5.500 2-11-8-7.500 11-1.500z"
+                      fill="#f2b84b"
+                    />
+                    <path
+                      d="M80 122q24 16 48-2M66 158q38 20 76-3"
+                      fill="none"
+                    />
+                    <path
+                      d="M156 208q-3-26 12-32l-1-12 8 6h8l8-6-1 13q9 8 7 31 14 0 12-16"
+                      fill="#c98a4c"
+                    />
+                    <path
+                      d="M172 178v3M184 178v3M176 185l2 2 2-2M170 194h16M170 201h17"
+                      fill="none"
+                    />
+                  </g>
+                  <g fill="#fff">
+                    <circle cx="46" cy="40" r="2.500" />
+                    <circle cx="70" cy="76" r="2" />
+                    <circle cx="140" cy="34" r="2" />
+                    <circle cx="196" cy="94" r="2.500" />
+                    <circle cx="44" cy="112" r="2.500" />
+                    <circle cx="150" cy="84" r="1.800" />
+                    <circle cx="188" cy="140" r="2" />
+                    <circle cx="90" cy="30" r="1.800" />
+                  </g>
+                  <rect
+                    x="22"
+                    y="12"
+                    width="196"
+                    height="226"
+                    rx="6"
+                    fill="none"
+                    stroke="#4a1a1c"
+                    stroke-width="3"
+                  />
+                </svg>
+                <p id="c-cover"></p>
+              </div>
+              <div class="page lining">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <path
+                    d="M60 100V34M60 88Q38 84 32 64M60 88q22-4 28-24M60 68Q42 64 38 48M60 68q18-4 22-20M60 50Q50 46 48 34M60 50q10-4 12-16"
+                  />
+                  <circle cx="50" cy="96" r="5" />
+                  <circle cx="60" cy="102" r="5" />
+                  <circle cx="70" cy="96" r="5" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <svg class="pocket" viewBox="0 0 100 130" preserveAspectRatio="none">
+            <path d="M1 1 50 62 99 1V129H1Z" />
+            <path d="M1 129 42 52M99 129 58 52" class="only" />
+          </svg>
+          <div class="flap">
+            <svg viewBox="0 0 100 66" preserveAspectRatio="none">
+              <path d="M1 1H99L50 65Z" /></svg
+            ><button id="seal">Open</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <nav id="dock" aria-label="Controls">
+      <button id="b-lamp" aria-label="Lights">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 2 7 9h2.500L5 15h3l-4 5h16l-4-5h3l-4.500-6H17zM12 20v2"
+          /></svg
+        >Lights
+      </button>
+      <button id="b-heat" aria-label="Fire">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 22c-4 0-7-2.800-7-6.500C5 11 9 9 10 3c4 2 5 5 4.500 8 1-.5 1.700-1.500 2-2.500 1.700 2 2.500 4.300 2.500 6.500 0 4-3 7-7 7z"
+          /></svg
+        >Fire
+      </button>
+      <button id="b-snow" aria-label="Snow">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500"
+          /></svg
+        >Snow
+      </button>
+      <button id="b-sound" aria-label="Sound">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M4 9v6h4l5 4V5L8 9zM16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"
+          /></svg
+        >Sound
+      </button>
+      <button
+        id="b-music"
+        aria-label="Music"
+        aria-expanded="false"
+        aria-controls="tunes"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M9 18V5l11-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="17" cy="16" r="3" /></svg
+        >Music
+      </button>
+      <button
+        id="b-more"
+        aria-label="Adjust"
+        aria-expanded="false"
+        aria-controls="panel"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+          <circle cx="15" cy="7" r="2" />
+          <circle cx="9" cy="17" r="2" /></svg
+        >Adjust
+      </button>
+    </nav>
+    <!-- ✏️ Nội dung tấm thiệp nằm trong file card.js / The card's words live in card.js -->
+    <script src="card.js"></script>
+    <script id="glsl" type="x-shader">
+      #version 300 es
+      precision highp float; precision highp int;
+      in vec2 uv; out vec4 o;
+      uniform float t, ts, blow, lean, lamp, heat, fall, kick, page, nap, arm, spin;           // kick, page: which drawing of the girl is up (-1: the still one)
+      uniform vec3 L;                                                          // the two halves of the tree and the other string lights, each swelling in its own time
+      uniform vec4 KB, PB, CB, RB; uniform vec2 AS, hotO, hotX, hotY, recO, recX, recY;                  // her boxes in the picture; the sheet of drawings; the fire's own axes
+      uniform sampler2D base, fire, tree, glowMap, map, rdA, rdB, rdC, ctA, ctB, ctC, rec;
+      const vec2 S = vec2(1728., 1670.);
+      const float TAU = 6.2831853, D = 12.;
+      float thash(vec2 p){ uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u); uint n = (q.x ^ q.y) * 1597334673u; n ^= n >> 15; n *= 2246822519u; n ^= n >> 13; return float(n >> 8) / 16777216.; }
+      float tnoise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return mix(mix(thash(i), thash(i + vec2(1, 0)), f.x), mix(thash(i + vec2(0, 1)), thash(i + vec2(1, 1)), f.x), f.y); }
+      float wave(float n, float ph){ return sin(TAU * (n * t / D + ph)); }
+      float rise(vec2 p, float sp){ float k = fract(t / D); float v = mix(tnoise(p + vec2(0., sp * k * D)), tnoise(p + vec2(0., sp * (k - 1.) * D)), k) - .5; return v / sqrt(k * k + (1. - k) * (1. - k)); }
+      vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
+      float snow(vec2 p, float size, float rows, float seed, float r0){
+        vec2 q = (p - vec2(blow * size * rows / 48. * .5, 0.)) / size;         // a gust slants the path
+        q.x += .12 * sin(TAU * (ts / 48. * 3. + seed * .37 + p.y / 900.));
+        q.y -= ts * rows / 48.;                                               // always falling
+        vec2 id = floor(q), f = q - id; id.y = mod(id.y, rows);
+        float a = thash(id + seed * 17.), b = thash(id + seed * 31. + 5.), c = thash(id + seed * 53. + 9.);
+        vec2 at = vec2(.25 + .5 * a + .07 * sin(TAU * (ts / 48. * 5. + c)), .25 + .5 * b); float r = r0 * (.55 + .6 * c);
+        return smoothstep(1. - fall * .65, 1.1 - fall * .65, c) * (1. - smoothstep(r * .5, r, length(f - at) * size)) * (.55 + .45 * a);
+      }
+      // flames as an illustrator would lay them: three flat tongues of colour, one inside the other
+      float tongue(vec2 p, float x, float w, float h, float n){
+        float up = max(p.y, 0.), s = rise(vec2(p.x * 1.7 + n * 7., p.y * 1.5 + n * 3.), 1.05) * .75 * up + rise(vec2(n * 5. + p.x, p.y * 3.2), 1.7) * .22 * up;
+        h *= .8 + .26 * wave(4. + n, n * .23) + .1 * wave(9. + n, n * .41);
+        float k = clamp(p.y / h, 0., 1.), half_w = w * (1. - k) * (1. + 1.1 * k) * smoothstep(-.12, .10, p.y);
+        return half_w - abs(p.x - x - s);
+      }
+      float hatch(vec2 p, float ang, float gap, float w){ float c = cos(ang), s = sin(ang); vec2 q = vec2(c * p.x + s * p.y, -s * p.x + c * p.y); q.y += (tnoise(q / vec2(60., 40.)) - .5) * 5.; float l = abs(fract(q.y / gap) - .5) * gap; float cut = smoothstep(.28, .5, tnoise(vec2(q.x / 34., floor(q.y / gap) * 3.7))); return (1. - smoothstep(w, w + .9, l)) * cut; }
+      float blob(vec2 p, vec2 c, vec2 r){ vec2 d = (p - c) / r; return exp(-dot(d, d)); }
+      void main(){
+        vec2 st = vec2(uv.x, 1. - uv.y), p = st * S;
+        vec4 m = texture(map, st); float glass = m.g, hearth = m.b; float code = m.r * 255.;
+        float blaze = .5 + .17 * wave(5., .1) + .1 * wave(8., .4) + .05 * wave(12., .7), dance = rise(p / vec2(230., 170.), .85), big = min(heat, 1.) * .55 + heat * .45;
+        // the painted fire is itself pulled upward and shimmers
+        vec2 r = p - hotO; float det = hotX.x * hotY.y - hotX.y * hotY.x; vec2 q = vec2(r.x * hotY.y - r.y * hotY.x, hotX.x * r.y - hotX.y * r.x) / det, bt = st;
+        if (hearth > .01) bt += hearth * vec2(rise(p / vec2(34., 46.), 1.7) * 11., rise(p / vec2(28., 40.) + 7., 1.4) * 15.) * smoothstep(-.05, .5, q.y) * smoothstep(1.35, .9, q.y) * smoothstep(1.2, .8, abs(q.x)) / S;
+        vec3 a = lin(texture(base, bt).rgb), f = lin(texture(fire, st).rgb), tr = lin(texture(tree, st).rgb);
+        for (int i = 0; i < 2; i++) {   // the girl: swinging her feet, turning a leaf
+          vec4 B = i == 0 ? KB : PB; float n = i == 0 ? kick : page; vec2 e = p - B.xy, z = B.zw;
+          if (n >= 0. && e.x > 1. && e.y > 1. && e.x < z.x - 1. && e.y < z.y - 1.) {
+            float cols = i == 0 ? 8. : 7.; vec2 c = (vec2(mod(n, cols), floor(n / cols)) * z + vec2(0., i == 0 ? 0. : 5. * KB.w) + e) / AS, w = min(e, z - e); float k = smoothstep(1., 6., min(w.x, w.y));
+            a = mix(a, lin(texture(rdA, c).rgb), k); f = mix(f, lin(texture(rdB, c).rgb), k); tr = mix(tr, lin(texture(rdC, c).rgb), k);
+          }
+        }
+        { vec2 e = p - CB.xy, z = CB.zw;   // the cat: always breathing, now and then stirring
+          if (e.x > 1. && e.y > 1. && e.x < z.x - 1. && e.y < z.y - 1.) { vec2 c = (vec2(mod(nap, 8.), floor(nap / 8.)) * z + e) / (z * vec2(8., 5.)), w = min(e, z - e); float k = smoothstep(1., 6., min(w.x, w.y));
+            a = mix(a, lin(texture(ctA, c).rgb), k); f = mix(f, lin(texture(ctB, c).rgb), k); tr = mix(tr, lin(texture(ctC, c).rgb), k); } }
+        { vec2 e = p - RB.xy, z = RB.zw;   // the record player: the arm's drawings, and a record that turns under it
+          if (e.x > 1. && e.y > 1. && e.x < z.x - 1. && e.y < z.y - 1.) { vec2 c = (vec2(arm, 0.) * z + e) / (z * vec2(8., 4.)), row = vec2(0., .25);
+            a = lin(texture(rec, c).rgb); f = lin(texture(rec, c + row).rgb); tr = lin(texture(rec, c + row * 2.).rgb); float disc = texture(rec, c + row * 3.).r;
+            if (disc > .02) { vec2 v = p - recO; float dt = recX.x * recY.y - recX.y * recY.x; vec2 d = vec2(v.x * recY.y - v.y * recY.x, recX.x * v.y - recX.y * v.x) / dt; float r = length(d), th = atan(d.y, d.x) + spin; vec3 ink = vec3(1.);
+              if (r < .335) { float half1 = smoothstep(-.06, .06, sin(th)); vec2 l = vec2(cos(th), sin(th)) * r; ink = mix(vec3(.62, .13, .10), vec3(1.), half1);
+                ink *= 1. - .55 * smoothstep(.02, .0, abs(l.y - .15)) * step(abs(l.x), .16) - .55 * smoothstep(.016, .0, abs(l.y - .22)) * step(abs(l.x), .10); ink *= 1. - .5 * smoothstep(.02, .0, abs(r - .30)); }
+              else { ink = vec3(1. + .22 * sin(r * 150.)); float s = pow(abs(cos(th)), 26.) * .7 + pow(abs(cos(th * .5 + .9)), 60.) * .9; ink += vec3(1.3, 1.15, 1.) * s * smoothstep(.36, .5, r) * smoothstep(1., .85, r); }
+              a *= mix(vec3(1.), ink, disc); f *= mix(vec3(1.), ink, disc); tr *= mix(vec3(1.), ink, disc); } } }
+        float room = 1. - glass;
+        // where firelight and tree light fall in the drawing: the hearth, the boards in front, the rug, the walls
+        float nearF = max(blob(p, vec2(890., 1010.), vec2(330., 250.)), .75 * blob(p, vec2(930., 1200.), vec2(430., 260.))) * room * (1. - hearth), farF = blob(p, vec2(900., 1050.), vec2(760., 600.)) * room * (1. - hearth);
+        float nearT = max(blob(p, vec2(450., 960.), vec2(300., 330.)), .8 * blob(p, vec2(470., 1230.), vec2(380., 190.))) * room, farT = blob(p, vec2(470., 950.), vec2(700., 620.)) * room;
+        float rail = blob(p, vec2(740., 210.), vec2(900., 110.)) * room;
+        float warm = heat * (.68 + .7 * blaze + .6 * dance), lit = lamp * (L.x + L.y) * .5;
+        vec3 c = a * mix(vec3(.60, .62, .74), vec3(.92), glass);                                  // the room by night
+        c += a * vec3(1.25, .74, .34) * warm * (.95 * nearF + .42 * farF);
+        c += a * vec3(1.1, .85, .48) * lamp * ((mix(L.x, L.y, smoothstep(360., 560., p.x)) * .95 + .1 * rise(p / 190. + 5., .3)) * nearT + lit * .34 * farT + L.z * .55 * rail);
+        c += f * warm * .85 + tr * lamp * mix(L.x, L.y, smoothstep(380., 520., p.x)) * 1.25;
+        c = pow(max(c, 0.), vec3(1. / 2.2)); c = mix(c, 1. - exp(-c * 1.9), smoothstep(.6, 1.1, max(c.r, max(c.g, c.b))) * .5);
+        // the hearth
+        if (hearth > .01) {
+          vec3 paint = pow(a, vec3(1. / 2.2)); float on = smoothstep(0., .15, heat);
+          vec3 cold = paint * vec3(.30, .24, .26), hot = paint * vec3(1.16, .98, .78) * (.98 + .34 * blaze + .22 * dance) * min(.75 + .25 * heat, 1.15); vec3 h = mix(cold, hot, on);
+          float F = -1., M = -1., C = -1.;
+          for (int i = 0; i < 5; i++) { float n = float(i), x = -.42 + n * .21, hh = (.66 + .36 * thash(vec2(n, 3.)) + (i == 2 ? .3 : i == 1 ? .12 : 0.)) * big; F = max(F, tongue(q, x, .19, hh, n)); M = max(M, tongue(q, x, .125, hh * .70, n)); C = max(C, tongue(q, x, .07, hh * .44, n)); }
+          float w = .035; vec3 fl = vec3(.95, .55, .12); fl = mix(fl, vec3(1., .78, .24), smoothstep(0., w, M)); fl = mix(fl, vec3(1., .95, .66), smoothstep(0., w, C));
+          h = mix(h, fl, smoothstep(0., w, F) * on * .80);
+          for (int i = 0; i < 6; i++) { float n = float(i), s = fract(t / D * (3. + mod(n, 3.)) + n * .37); vec2 at = vec2(-.42 + .16 * n + .12 * sin(s * 9. + n), s * 1.3); h += vec3(1., .75, .35) * smoothstep(.045, .012, length((q - at) * vec2(1., 1.25))) * (1. - s) * on; }
+          c = mix(c, h, hearth);
+        }
+        // snow, behind the glass
+        if (glass > .01) {
+          float s = snow(p, 19., 56., 1., 2.1) * .7 + snow(p + 7., 31., 46., 2., 3.3) * .85 + snow(p + 3., 50., 38., 3., 4.9) * .9 + snow(p + 11., 78., 31., 4., 6.6) * .8;
+          vec3 night = c * vec3(.80, .83, .98); c = mix(c, night, glass); c = mix(c, vec3(.96, .97, 1.), min(s, .95) * glass);
+        }
+        { vec2 e = vec2(p.x - 784., 1385. - p.y) / 82.;   // steam off the coffee: three thin strands that wander, widen and thin out as they climb
+          if (abs(e.x) < .5 && e.y > -.06 && e.y < 1.) { float y = max(e.y, 0.), s = 0.;
+            for (int i = 0; i < 3; i++) { float n = float(i), at = (n - 1.) * .075 + (.03 + .13 * y) * sin(y * (5.5 + n) - TAU * ((3. + n) * t / D + n * .37)) * smoothstep(0., .25, y) + rise(vec2(n * 9., -y * 2.2), .55) * .16 * y, w = .022 + .062 * y, d = (e.x - at) / w;
+              s += exp(-d * d) * clamp(.62 + 1.1 * rise(vec2(n * 5. + 2., -y * 3.4), .8), .08, 1.) * (n == 1. ? 1. : .72); }
+            s *= smoothstep(-.06, .10, e.y) * pow(1. - y, 1.35); c = mix(c, vec3(1., .94, .86), min(s * .55, .62)); } }
+        vec3 lights = texture(glowMap, st).rgb; float tw;
+        if (code > 245.) tw = .84 + .16 * wave(5., p.x * .013) + .1 * wave(11., p.x * .021);
+        else { float grp = code < 80. ? L.x : code < 160. ? L.y : L.z, id = mod(code, 80.) / 80., pace = 3. + floor(fract(id * 47.13) * 6.); tw = lamp * mix(.5 + .5 * wave(pace, id * 7.7), grp * .62, .42) * 1.2; }
+        lights *= tw; c = 1. - (1. - clamp(c, 0., 1.)) * (1. - clamp(lights, 0., 1.));
+        vec2 v = st - .5; c *= 1. - dot(v, v) * .3;
+        o = vec4(clamp(c, 0., 1.), 1.);
+      }
+    </script>
+    <script>
+      {
+        const $ = (id) => document.getElementById(id),
+          W = 1728,
+          H = 1670,
+          KEY = 'snowy-loft';
+        // ---------- State: what the viewer chose, remembered in this browser ----------
+        const MOODS = {
+          cozy: { lamp: 100, heat: 100, snow: 100 },
+          late: { lamp: 25, heat: 60, snow: 60 },
+          party: { lamp: 150, heat: 135, snow: 145 },
+        };
+        const S = { ...MOODS.cozy, vol: 60, song: 55 },
+          prev = { ...MOODS.cozy }; // prev: the level a switch goes back to
+        try {
+          const o = JSON.parse(localStorage.getItem(KEY)) || {};
+          for (const k in S)
+            if (Number.isFinite(o[k])) S[k] = Math.min(150, Math.max(0, o[k]));
+        } catch {}
+        for (const k in prev) if (S[k] > 0) prev[k] = S[k];
+        let stayed = false,
+          sound = false,
+          paused = matchMedia('(prefers-reduced-motion:reduce)').matches,
+          sayT;
+        const say = (s) => {
+          $('say').textContent = s;
+          $('say').classList.remove('off');
+          clearTimeout(sayT);
+          sayT = setTimeout(() => $('say').classList.add('off'), 3200);
+        };
+        const show = () => {
+          for (const k of ['lamp', 'heat', 'snow']) {
+            $('s-' + k).value = S[k];
+            $('b-' + k).setAttribute('aria-pressed', S[k] > 0);
+          }
+          $('s-vol').value = S.vol;
+          $('s-song').value = S.song;
+          $('b-sound').setAttribute('aria-pressed', sound);
+          $('pause').textContent = paused ? 'Play' : 'Pause';
+          for (const b of $('moods').children)
+            b.setAttribute(
+              'aria-pressed',
+              Object.entries(MOODS[b.dataset.mood]).every(
+                ([k, v]) => S[k] === v,
+              ),
+            );
+          mix();
+          if (paused) wake();
+        };
+        const set = (o) => {
+          Object.assign(S, o);
+          for (const k in prev) if (S[k] > 0) prev[k] = S[k];
+          try {
+            localStorage.setItem(KEY, JSON.stringify(S));
+          } catch {}
+          show();
+        };
+        const flip = (k) => set({ [k]: S[k] > 0 ? 0 : prev[k] });
+
+        // ---------- Sound: made here, no recordings ----------
+        let ac, out, bed, wind, popT;
+        const noise = (sec) => {
+          const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate),
+            d = b.getChannelData(0);
+          let l = 0;
+          for (let i = 0; i < d.length; i++) {
+            l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+            d[i] = l * 3.5;
+          }
+          const n = Math.min(4000, d.length);
+          for (let i = 0; i < n; i++)
+            d[i] =
+              (d[i] * i) / n +
+              d[d.length - n + i] * (1 - i / n) * (i < n ? 1 : 0);
+          return b;
+        };
+        const chain = (src, type, f, q, g) => {
+          const F = ac.createBiquadFilter(),
+            G = ac.createGain();
+          F.type = type;
+          F.frequency.value = f;
+          F.Q.value = q;
+          G.gain.value = g;
+          src.connect(F).connect(G).connect(out);
+          return { F, G };
+        };
+        const audio = () => {
+          if (ac) return;
+          ac = new (window.AudioContext || window.webkitAudioContext)();
+          out = ac.createGain();
+          out.gain.value = 0;
+          out.connect(ac.destination);
+          const loop = noise(6),
+            mk = () => {
+              const s = ac.createBufferSource();
+              s.buffer = loop;
+              s.loop = true;
+              s.loopEnd = loop.duration - 4000 / ac.sampleRate;
+              s.start(0, Math.random() * 5);
+              return s;
+            };
+          bed = chain(mk(), 'lowpass', 420, 0.4, 0.5).G;
+          wind = chain(mk(), 'bandpass', 520, 1.2, 0.12);
+          const lfo = ac.createOscillator(),
+            d = ac.createGain();
+          lfo.frequency.value = 0.09;
+          d.gain.value = 210;
+          lfo.connect(d).connect(wind.F.frequency);
+          lfo.start();
+        };
+        const pop = (loud = 1) => {
+          const n = Math.ceil(ac.sampleRate * (0.006 + Math.random() * 0.03)),
+            b = ac.createBuffer(1, n, ac.sampleRate),
+            d = b.getChannelData(0);
+          for (let i = 0; i < n; i++)
+            d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 4;
+          const s = ac.createBufferSource();
+          s.buffer = b;
+          chain(
+            s,
+            'bandpass',
+            900 + Math.random() * 3800,
+            1.1,
+            (0.15 + Math.random() ** 3 * 0.9) * loud,
+          );
+          s.start();
+        };
+        const pops = () => {
+          clearTimeout(popT);
+          if (!sound) return;
+          if (S.heat > 0 && !document.hidden)
+            for (let i = Math.random() < 0.2 ? 4 : 1; i--; )
+              setTimeout(pop, Math.random() * 130);
+          popT = setTimeout(
+            pops,
+            (60 + Math.random() ** 2 * 900) / (0.4 + S.heat / 130),
+          );
+        };
+        const mix = () => {
+          if (!ac) return;
+          const t = ac.currentTime;
+          out.gain.setTargetAtTime(sound ? S.vol / 100 : 0, t, 0.25);
+          bed.gain.setTargetAtTime((S.heat / 100) * 0.5, t, 0.3);
+          hiss();
+        };
+        const hiss = () => {
+          const t = ac.currentTime;
+          wind.G.gain.setTargetAtTime(
+            0.05 + (S.snow / 100) * 0.06 + W1.now * 0.75,
+            t,
+            0.25,
+          );
+          wind.F.frequency.setTargetAtTime(430 + W1.now * 420, t, 0.3);
+        };
+        const purr = () => {
+          const t = ac.currentTime,
+            s = ac.createBufferSource();
+          s.buffer = noise(5);
+          const { G } = chain(s, 'lowpass', 210, 0.8, 0),
+            A = ac.createGain(),
+            l = ac.createOscillator(),
+            d = ac.createGain();
+          G.gain.setValueAtTime(0, t);
+          for (let i = 0; i < 3; i++) {
+            G.gain.linearRampToValueAtTime(1, t + i * 1.5 + 0.6);
+            G.gain.linearRampToValueAtTime(0.45, t + i * 1.5 + 1.5);
+          }
+          G.gain.linearRampToValueAtTime(0, t + 4.9);
+          A.gain.value = 0.5;
+          l.frequency.value = 25;
+          d.gain.value = 0.45;
+          G.disconnect();
+          G.connect(A).connect(out);
+          l.connect(d).connect(A.gain);
+          l.start(t);
+          l.stop(t + 5);
+          s.start(t);
+          s.stop(t + 5);
+        };
+        const rustle = () => {
+          const t = ac.currentTime;
+          for (const [at, len, f, g] of [
+            [0.05, 0.5, 2600, 0.16],
+            [0.45, 0.55, 4200, 0.24],
+            [0.95, 0.16, 1500, 0.3],
+          ]) {
+            const n = Math.ceil(ac.sampleRate * len),
+              b = ac.createBuffer(1, n, ac.sampleRate),
+              d = b.getChannelData(0);
+            for (let i = 0; i < n; i++)
+              d[i] =
+                (Math.random() * 2 - 1) *
+                Math.sin((Math.PI * i) / n) ** 2 *
+                (0.4 + 0.6 * Math.random());
+            const s = ac.createBufferSource();
+            s.buffer = b;
+            chain(s, 'bandpass', f, 0.7, g);
+            s.start(t + at);
+          }
+        };
+        // ---------- Music: a YouTube link. The player sits in the Music sheet; closing the sheet leaves the song playing ----------
+        const tube = {
+            id: '',
+            list: '',
+            state: 'idle',
+            frame: null,
+            timer: 0,
+            blocked: false,
+          },
+          YT = 'https://www.youtube-nocookie.com'; // state: idle, loading, playing, refused
+        const readTube = (s) => {
+          s = s.trim();
+          if (/^[\w-]{11}$/.test(s)) return { id: s, list: '' };
+          let u;
+          try {
+            u = new URL(/^https?:/i.test(s) ? s : 'https://' + s);
+          } catch {
+            return null;
+          }
+          const host = u.hostname.replace(/^(www|m|music)\./, '');
+          let id = '';
+          if (host === 'youtu.be') id = u.pathname.slice(1);
+          else if (host === 'youtube.com' || host === 'youtube-nocookie.com')
+            id =
+              u.searchParams.get('v') ||
+              (u.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]+)/) ||
+                [])[1] ||
+              '';
+          else return null;
+          id = id.slice(0, 11);
+          const list = u.searchParams.get('list') || '';
+          return /^[\w-]{11}$/.test(id)
+            ? { id, list: /^(PL|OL|FL)[\w-]+$/.test(list) ? list : '' }
+            : null;
+        }; // endless "mix" lists can't be embedded: just the song
+        const watchUrl = (r) =>
+          'https://www.youtube.com/watch?v=' +
+          r.id +
+          (r.list ? '&list=' + r.list : '');
+        const tell = (func, ...args) => {
+          try {
+            tube.frame?.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func, args }),
+              YT,
+            );
+          } catch {}
+        };
+        const keep = (r) => {
+          try {
+            localStorage.setItem(KEY + '-tube', JSON.stringify(r));
+          } catch {}
+        };
+        const tubeShow = () => {
+          const p = $('song'),
+            r = readTube($('tubeurl').value);
+          p.textContent = '';
+          $('tubego').hidden = tube.blocked;
+          $('tubeopen').hidden = !tube.blocked;
+          if (r) $('tubeopen').href = watchUrl(r);
+          else $('tubeopen').removeAttribute('href');
+          if (tube.blocked)
+            p.textContent =
+              'This site doesn’t let YouTube play inside the page, so the song opens in its own tab. Come back here and it keeps playing.';
+          else if (tube.state === 'loading')
+            p.textContent = 'Starting the song…';
+          else if (tube.state === 'playing')
+            p.textContent = 'You can close this. The music keeps playing.';
+          else if (tube.state === 'refused') {
+            const a = document.createElement('a');
+            a.href = watchUrl(tube);
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = 'Open it on YouTube';
+            p.append(
+              'This song isn’t allowed to play on other sites. ',
+              a,
+              ' or try another link.',
+            );
+          }
+          $('tubectl').hidden = !tube.frame;
+          $('b-music').classList.toggle(
+            'on',
+            tube.state === 'playing' || tube.state === 'loading',
+          );
+        };
+        const tubeOff = (state = 'idle') => {
+          clearTimeout(tube.timer);
+          tube.frame?.remove();
+          tube.frame = null;
+          tube.state = state;
+          record.on = tube.on = false;
+          tubeShow();
+        };
+        const tubeOn = (r) => {
+          tubeOff();
+          Object.assign(tube, { id: r.id, list: r.list });
+          keep(r);
+          tube.state = 'loading';
+          tube.heard = false;
+          const f = (tube.frame = document.createElement('iframe')),
+            q = new URLSearchParams({
+              autoplay: 1,
+              playsinline: 1,
+              enablejsapi: 1,
+              rel: 0,
+              loop: 1,
+              ...(r.list ? { list: r.list } : { playlist: r.id }),
+              ...(/^http/.test(location.origin)
+                ? { origin: location.origin }
+                : {}),
+            });
+          f.title = 'YouTube player';
+          f.allow = 'autoplay; encrypted-media';
+          f.referrerPolicy = 'strict-origin-when-cross-origin';
+          f.src = YT + '/embed/' + r.id + '?' + q;
+          f.onload = () => {
+            try {
+              f.contentWindow.postMessage(
+                JSON.stringify({ event: 'listening', id: 1 }),
+                YT,
+              );
+            } catch {}
+          };
+          $('tubeslot').append(f);
+          tube.timer = setTimeout(() => {
+            if (tube.state === 'loading') {
+              tube.blocked = true;
+              tubeOff();
+            }
+          }, 10000);
+          tubeShow();
+        };
+        document.addEventListener('securitypolicyviolation', (e) => {
+          if (/youtube/.test(e.blockedURI)) {
+            tube.blocked = true;
+            tubeOff();
+          }
+        });
+        addEventListener('message', (e) => {
+          if (
+            !tube.frame ||
+            e.source !== tube.frame.contentWindow ||
+            !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)
+          )
+            return;
+          let d;
+          try {
+            d = JSON.parse(e.data);
+          } catch {
+            return;
+          }
+          if (d.event === 'onError') return tubeOff('refused');
+          if (tube.state !== 'playing') {
+            tube.state = 'playing';
+            clearTimeout(tube.timer);
+            tell('setVolume', S.song);
+            tell('playVideo');
+            tubeShow();
+          }
+          const st = d.event === 'onStateChange' ? d.info : d.info?.playerState;
+          if (typeof st === 'number') {
+            if (st === 1) record.on = true;
+            else if (st !== 3) record.on = false;
+            tube.on = record.on;
+            $('b-music').classList.toggle('on', record.on);
+            wake();
+          }
+          if (st === 1 && !tube.heard) {
+            tube.heard = true;
+            setTimeout(() => {
+              if (tube.frame && !$('tunes').hidden) {
+                tunes(false);
+                say('Music on');
+              }
+            }, 1200);
+          }
+        }); // once it is really playing, the sheet steps aside
+        let asked = false;
+        const probe = () => {
+          if (asked) return;
+          asked = true;
+          const f = document.createElement('iframe');
+          f.hidden = true;
+          f.src = YT + '/embed/';
+          f.setAttribute('aria-hidden', 'true');
+          document.body.append(f);
+          setTimeout(() => f.remove(), 1500);
+        }; // finds out early whether this site lets YouTube in
+        $('tubeurl').oninput = () => {
+          $('tubeurl').removeAttribute('aria-invalid');
+          tubeShow();
+        };
+        const badLink = () => {
+          $('song').textContent =
+            'That doesn’t look like a YouTube link. Copy it from the video’s Share button.';
+          $('tubeurl').setAttribute('aria-invalid', 'true');
+          $('tubeurl').focus();
+        };
+        $('tubeform').onsubmit = (e) => {
+          e.preventDefault();
+          const r = readTube($('tubeurl').value);
+          if (!r) return badLink();
+          if (tube.blocked) {
+            keep(r);
+            $('tubeopen').click();
+          } else tubeOn(r);
+        };
+        $('tubeopen').onclick = (e) => {
+          const r = readTube($('tubeurl').value);
+          if (!r) {
+            e.preventDefault();
+            badLink();
+          } else {
+            keep(r);
+            record.on = true;
+            tunes(false);
+            say('Tap the record player when the music stops');
+          }
+        }; // the song is in another tab, which this page can't see: the record turns until it is tapped
+        $('tubestop').onclick = () => tubeOff();
+        $('s-song').oninput = (e) => {
+          set({ song: +e.target.value });
+          tell('setVolume', S.song);
+        };
+        try {
+          const o = JSON.parse(localStorage.getItem(KEY + '-tube')) || {};
+          if (/^[\w-]{11}$/.test(o.id))
+            $('tubeurl').value = watchUrl({
+              id: o.id,
+              list: /^[\w-]{10,60}$/.test(o.list) ? o.list : '',
+            });
+        } catch {}
+        tubeShow();
+
+        const toggleSound = () => {
+          try {
+            audio();
+            ac.resume();
+            sound = !sound;
+            if (sound && !S.vol) S.vol = 60;
+            pops();
+            show();
+          } catch {
+            say('This browser can’t play sound');
+          }
+        };
+        document.addEventListener('visibilitychange', () => {
+          if (ac && sound) document.hidden ? ac.suspend() : ac.resume();
+        });
+
+        // ---------- Picture ----------
+        const cv = $('view');
+        let gl,
+          room,
+          U = {},
+          ready = false,
+          clock = 0,
+          last = 0,
+          raf = 0,
+          dirty = true,
+          stoke = 0,
+          gust = 0;
+        // Wind: a gust every 14 to 32 s, 5 to 9 s long, rising and dying away
+        const W1 = {
+          next: 7,
+          from: 0,
+          len: 6,
+          dir: 1,
+          power: 1,
+          now: 0,
+          blow: 0,
+          lean: 0,
+          heard: 0,
+        };
+        const blowNow = (p) => {
+          W1.from = clock;
+          W1.len = 5 + Math.random() * 4;
+          W1.power = p;
+          if (Math.random() < 0.25) W1.dir *= -1;
+          W1.next = clock + W1.len + 14 + Math.random() * 18;
+        };
+        // The girl: she swings her feet for a while, rests, and every so often turns a page
+        const GEO = {
+          record: [313, 1171, 557, 1473],
+          u: {
+            RB: [299, 1161, 278, 327],
+            recO: [423.25, 1308.84],
+            recX: [43.86, -3.17],
+            recY: [7.81, -30.81],
+            KB: [1016, 1187, 187, 229],
+            PB: [714, 1335, 214, 277],
+            AS: [1498, 1699],
+            CB: [785, 1086, 170, 170],
+            hotO: [876.8000000000001, 966.4000000000001],
+            hotX: [70.4, -17.6],
+            hotY: [-1.6, -92.80000000000001],
+          },
+          cat: [780, 1101, 960, 1261],
+          girl: [714, 1165, 1203, 1612],
+          fire: [784.0, 819.2, 979.2, 1024.0],
+          window: [1416.0, 496.0, 1728.0, 1048.0],
+          tree: [222.9, 679.76, 682.9, 1320],
+          star: [452.9, 719.76],
+        };
+        const girl = { kick: 0, laps: 2, rest: 0, page: -1, next: 9 };
+        const turnPage = () => {
+          if (girl.page < 0) {
+            girl.page = 0;
+            girl.next = clock + 13 + Math.random() * 14;
+            if (sound) rustle();
+          }
+        };
+        const live = (dt) => {
+          if (girl.rest > 0) {
+            girl.rest -= dt;
+            if (girl.rest <= 0) girl.laps = 2 + Math.floor(Math.random() * 4);
+          } else {
+            girl.kick += dt / 4.2;
+            if (girl.kick >= girl.laps) {
+              girl.kick = 0;
+              girl.rest = 2 + Math.random() * 6;
+            }
+          }
+          if (girl.page >= 0) {
+            girl.page += dt * 11;
+            if (girl.page >= 14) girl.page = -1;
+          } else if (clock > girl.next) turnPage();
+        };
+        // The record player follows the music: the arm swings over and the record gathers speed; when the song pauses or ends it all winds down
+        const record = { on: false, arm: 0, spin: 0, v: 0 };
+        const recordLive = (dt) => {
+          record.arm = Math.max(
+            0,
+            Math.min(1, record.arm + (record.on ? dt / 0.9 : -dt / 1.2)),
+          );
+          const to = record.on && record.arm > 0.35 ? 3.5 : 0;
+          record.v +=
+            (to - record.v) * Math.min(1, dt * (record.on ? 2.2 : 1.6));
+          if (!record.on && record.v < 0.02) record.v = 0;
+          record.spin = (record.spin + record.v * dt) % (Math.PI * 2);
+        }; // 33 turns a minute
+        // The cat sleeps: 16 drawings of a breath, and 24 of a small stir that begins and ends on the same breath
+        const cat = { t: 0, stir: -1, next: 6 };
+        const catLive = (dt) => {
+          if (cat.stir >= 0) {
+            cat.stir += dt * 9;
+            if (cat.stir >= 24) {
+              cat.stir = -1;
+              cat.t = 0;
+              cat.next = clock + 9 + Math.random() * 14;
+            }
+            return;
+          }
+          const was = cat.t;
+          cat.t = (cat.t + dt / 3.4) % 1;
+          if (cat.t < was && clock > cat.next) cat.stir = 0;
+        };
+        const swell = (a, b, c) =>
+          0.5 +
+          0.3 * Math.sin(clock * a + c) +
+          0.2 * Math.sin(clock * b + c * 2.3); // slow, soft, never dark all at once
+        const now = {
+          lamp: S.lamp / 100,
+          heat: S.heat / 100,
+          snow: S.snow / 100,
+        };
+        // How the picture sits: whole on a roomy screen, filling the screen on a phone; whatever is cut off can be dragged into view
+        let panX = 0,
+          panY = 0,
+          overX = 0,
+          overY = 0,
+          roamed = false,
+          fill = null;
+        const phone = () => Math.min(innerWidth, innerHeight) < 540;
+        const layout = () => {
+          const w = innerWidth,
+            h = innerHeight,
+            full = fill ?? phone(),
+            tall = h > w,
+            room4 = h < 540 && !tall ? h : h - 96,
+            k = full ? Math.max(w / W, room4 / H) : Math.min(w / W, room4 / H),
+            r = $('room');
+          document.body.classList.toggle('short', h < 540 && !tall);
+          $('turn').hidden = !(
+            phone() &&
+            h > w &&
+            matchMedia('(pointer:coarse)').matches &&
+            !stayed
+          );
+          $('fit').textContent = full ? 'Show all' : 'Fill screen';
+          overX = Math.max(0, W * k - w);
+          overY = Math.max(0, H * k - room4);
+          if (!roamed) {
+            panX = overX * 0.06;
+            panY = -overY * 0.45;
+          } // start on the girl, the tree and the fire
+          panX = Math.max(-overX / 2, Math.min(overX / 2, panX));
+          panY = Math.max(-overY / 2, Math.min(overY / 2, panY));
+          r.classList.toggle('wide', !full && W * k < w - 8);
+          r.style.width = W * k + 'px';
+          r.style.height = H * k + 'px';
+          r.style.marginLeft = panX + 'px';
+          r.style.marginTop = panY - (h - room4) / 2 + 'px';
+          const px = Math.min(1, k * Math.min(devicePixelRatio || 1, 2)),
+            cw = Math.round(W * px),
+            ch = Math.round(H * px);
+          if (cv.width !== cw || cv.height !== ch) {
+            cv.width = cw;
+            cv.height = ch;
+          }
+          wake();
+        };
+        const frame = (ms) => {
+          raf = 0;
+          if (!ready) return;
+          const dt = Math.min(0.05, (ms - last) / 1000 || 0);
+          last = ms;
+          let moving = false;
+          for (const k in now) {
+            const to = S[k] / 100,
+              d = to - now[k];
+            now[k] =
+              Math.abs(d) < 0.002 ? to : now[k] + d * Math.min(1, dt * 3.5);
+            moving ||= now[k] !== to;
+          }
+          if (!paused) {
+            clock += dt;
+            live(dt);
+            catLive(dt);
+            recordLive(dt);
+            if (clock > W1.next) blowNow(0.55 + Math.random() * 0.45);
+            const k = (clock - W1.from) / W1.len,
+              env =
+                clock > 0.1 && W1.from && k < 1
+                  ? Math.sin(Math.PI * k) ** 2 *
+                    (0.82 + 0.18 * Math.sin(clock * 2.1))
+                  : 0;
+            W1.now += (env * W1.power - W1.now) * Math.min(1, dt * 3);
+            W1.blow += W1.dir * W1.now * dt;
+            W1.lean = W1.dir * W1.now * (0.75 + 0.25 * Math.sin(clock * 2.4));
+            if (ac && sound && clock - W1.heard > 0.15) {
+              W1.heard = clock;
+              hiss();
+            }
+            stoke = Math.max(0, stoke - dt / 5);
+            gust = Math.max(0, gust - dt / 8);
+          }
+          const la = swell(0.83, 1.9, 0),
+            lb = swell(0.83, 1.6, 3.3),
+            lc = swell(0.61, 1.4, 1.7);
+          gl.uniform3f(U.L, 0.5 + la, 0.5 + lb, 0.62 + 0.72 * lc);
+          gl.uniform1f(
+            U.kick,
+            girl.rest > 0 ? -1 : Math.floor(girl.kick * 40) % 40,
+          );
+          gl.uniform1f(U.page, Math.floor(girl.page));
+          gl.uniform1f(U.arm, Math.round(record.arm * 7));
+          gl.uniform1f(U.spin, record.spin);
+          gl.uniform1f(
+            U.nap,
+            cat.stir >= 0
+              ? 16 + Math.min(23, Math.floor(cat.stir))
+              : Math.floor(cat.t * 16) % 16,
+          );
+          gl.viewport(0, 0, cv.width, cv.height);
+          gl.uniform1f(U.t, clock % 12);
+          gl.uniform1f(U.ts, clock % 48);
+          gl.uniform1f(U.blow, W1.blow);
+          gl.uniform1f(U.lean, W1.lean);
+          const flurry =
+            0.72 +
+            0.26 * Math.sin(clock / 5.3) +
+            0.16 * Math.sin(clock / 2.9 + 1) +
+            0.12 * Math.sin(clock / 11 + 2); // now thicker, now thinner, never quite the same
+          gl.uniform1f(U.lamp, now.lamp);
+          gl.uniform1f(U.heat, now.heat + stoke * 0.35);
+          gl.uniform1f(
+            U.fall,
+            Math.min(1.5, now.snow * (flurry + W1.now * 0.3) + gust * 0.8),
+          );
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          if (!paused || moving) wake();
+        };
+        const wake = () => {
+          if (!raf && ready) raf = requestAnimationFrame(frame);
+        };
+        const FILES = [
+            'base.jpg',
+            'fire.jpg',
+            'tree.jpg',
+            'glow.jpg',
+            'map.png',
+            'reader_a.jpg',
+            'reader_b.jpg',
+            'reader_c.jpg',
+            'cat_a.jpg',
+            'cat_b.jpg',
+            'cat_c.jpg',
+            'record.jpg',
+          ],
+          NAMES = [
+            'base',
+            'fire',
+            'tree',
+            'glowMap',
+            'map',
+            'rdA',
+            'rdB',
+            'rdC',
+            'ctA',
+            'ctB',
+            'ctC',
+            'rec',
+          ];
+        const boot = async () => {
+          gl = cv.getContext('webgl2', { alpha: false, antialias: false });
+          if (!gl) throw 0;
+          const sh = (k, s) => {
+            const x = gl.createShader(k);
+            gl.shaderSource(x, s);
+            gl.compileShader(x);
+            if (!gl.getShaderParameter(x, gl.COMPILE_STATUS))
+              throw Error(gl.getShaderInfoLog(x));
+            return x;
+          };
+          const pics = await Promise.all(
+            FILES.map(async (f) =>
+              createImageBitmap(await (await fetch(f)).blob(), {
+                colorSpaceConversion: 'none',
+                premultiplyAlpha: 'none',
+              }),
+            ),
+          );
+          const setup = () => {
+            const P = (room = gl.createProgram());
+            gl.attachShader(
+              P,
+              sh(
+                gl.VERTEX_SHADER,
+                '#version 300 es\nout vec2 uv;void main(){vec2 a=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}',
+              ),
+            );
+            gl.attachShader(
+              P,
+              sh(gl.FRAGMENT_SHADER, $('glsl').textContent.trim()),
+            );
+            gl.linkProgram(P);
+            gl.useProgram(P);
+            pics.forEach((m, i) => {
+              gl.activeTexture(gl.TEXTURE0 + i);
+              gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+              gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA,
+                gl.RGBA,
+                gl.UNSIGNED_BYTE,
+                m,
+              );
+              const f = i === 4 ? gl.NEAREST : gl.LINEAR;
+              for (const [k, v] of [
+                [gl.TEXTURE_MIN_FILTER, f],
+                [gl.TEXTURE_MAG_FILTER, f],
+                [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+                [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+              ])
+                gl.texParameteri(gl.TEXTURE_2D, k, v);
+              gl.uniform1i(gl.getUniformLocation(P, NAMES[i]), i);
+            });
+            for (const k of [
+              't',
+              'ts',
+              'blow',
+              'lean',
+              'lamp',
+              'heat',
+              'fall',
+              'kick',
+              'page',
+              'nap',
+              'arm',
+              'spin',
+              'L',
+            ])
+              U[k] = gl.getUniformLocation(P, k);
+            for (const [k, v] of Object.entries(GEO.u))
+              gl['uniform' + v.length + 'f'](gl.getUniformLocation(P, k), ...v);
+            ready = true;
+            wake();
+          };
+          cv.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+            ready = false;
+          });
+          cv.addEventListener('webglcontextrestored', setup);
+          setup();
+        };
+
+        // ---------- Touch the room ----------
+        const near = (x, y, [a, b, c, d]) => x > a && x < c && y > b && y < d;
+        const spots = [
+          {
+            in: (x, y) => near(x, y, GEO.record),
+            go: () => {
+              if (tube.frame) {
+                tell(record.on ? 'pauseVideo' : 'playVideo');
+                say(record.on ? 'Music paused' : 'Music on');
+              } else if (record.on) {
+                record.on = false;
+                say('The record stops');
+              } else tunes(true);
+            },
+          },
+          {
+            in: (x, y) => near(x, y, GEO.cat),
+            go: () => {
+              if (cat.stir < 0) {
+                cat.t = 0;
+                cat.stir = 0;
+              }
+              if (sound) purr();
+              say('Prrr… the cat stirs in its sleep');
+            },
+          },
+          {
+            in: (x, y) => near(x, y, GEO.girl),
+            go: () => {
+              turnPage();
+              if (girl.rest > 0) girl.rest = 0.01;
+              say('She turns the page');
+            },
+          },
+          {
+            in: (x, y) => near(x, y, GEO.fire),
+            go: () => {
+              if (!S.heat) flip('heat');
+              else {
+                stoke = 1;
+                if (sound)
+                  for (let i = 0; i < 9; i++)
+                    setTimeout(pop, Math.random() * 600, 1.3);
+              }
+              say('The fire flares up');
+            },
+          },
+          {
+            in: (x, y) =>
+              near(x, y, GEO.tree) &&
+              Math.abs(x - GEO.star[0]) < 40 + (y - GEO.star[1]) * 0.42,
+            go: () => {
+              flip('lamp');
+              say(S.lamp ? 'Lights on' : 'Lights off');
+            },
+          },
+          {
+            in: (x, y) => near(x, y, GEO.window),
+            go: () => {
+              if (!S.snow) flip('snow');
+              else gust = 1;
+              blowNow(1);
+              say('A gust of wind outside');
+            },
+          },
+        ];
+        const hit = (e) => {
+          const r = cv.getBoundingClientRect(),
+            x = ((e.clientX - r.left) / r.width) * W,
+            y = ((e.clientY - r.top) / r.height) * H;
+          return spots.find((s) => s.in(x, y));
+        };
+        addEventListener('click', (e) => {
+          if (document.body.classList.contains('bare')) {
+            document.body.classList.remove('bare');
+            return;
+          }
+          if (e.target === cv && !dragged) {
+            if (!$('tunes').hidden) return tunes(false);
+            if (!$('panel').hidden) return more(false);
+            if (paused) {
+              paused = false;
+              show();
+            }
+            hit(e)?.go();
+          }
+        });
+        let grab = null,
+          dragged = false;
+        cv.addEventListener('pointerdown', (e) => {
+          grab = { x: e.clientX, y: e.clientY, px: panX, py: panY };
+          dragged = false;
+        });
+        addEventListener('pointermove', (e) => {
+          if (!grab || !(overX || overY)) return;
+          const dx = e.clientX - grab.x,
+            dy = e.clientY - grab.y;
+          if (Math.hypot(dx, dy) > 7) dragged = true;
+          if (dragged) {
+            roamed = true;
+            panX = grab.px + dx;
+            panY = grab.py + dy;
+            layout();
+          }
+        });
+        for (const k of ['pointerup', 'pointercancel'])
+          addEventListener(k, () => {
+            grab = null;
+          });
+        $('fit').onclick = () => {
+          fill = !(fill ?? phone());
+          roamed = false;
+          layout();
+        };
+        $('stay').onclick = () => {
+          stayed = true;
+          layout();
+        };
+        cv.addEventListener(
+          'pointermove',
+          (e) => (cv.style.cursor = hit(e) ? 'pointer' : 'default'),
+        );
+        const tunes = (on) => {
+          $('tunes').hidden = !on;
+          $('b-music').setAttribute('aria-expanded', on);
+          if (on) {
+            more(false);
+            probe();
+            if (!tube.frame && matchMedia('(pointer:fine)').matches)
+              $('tubeurl').focus();
+          }
+          $('say').classList.add('off');
+        };
+        $('b-music').onclick = () => tunes($('tunes').hidden);
+        // ---------- The card on the table: envelope, flap, card, words ----------
+        {
+          const box = $('cardbox'),
+            env = $('desk'),
+            C = window.CARD || {};
+          let steps = [];
+          for (const k of ['cover', 'to', 'message', 'from'])
+            $('c-' + k).textContent = String(C[k] ?? '').trim();
+          const at = (ms, f) =>
+              steps.push(
+                setTimeout(
+                  f,
+                  matchMedia('(prefers-reduced-motion:reduce)').matches
+                    ? 0
+                    : ms,
+                ),
+              ),
+            stage = (s) => {
+              env.className = s;
+            };
+          const shut = () => {
+            steps.forEach(clearTimeout);
+            steps = [];
+            if (box.open) box.close();
+          };
+          $('letter').onclick = (e) => {
+            e.stopPropagation();
+            more(false);
+            tunes(false);
+            steps.forEach(clearTimeout);
+            steps = [];
+            stage('');
+            $('words').scrollTop = 0;
+            $('words').inert = true;
+            $('seal').disabled = false;
+            box.showModal();
+            $('seal').focus({ preventScroll: true });
+          };
+          $('seal').onclick = () => {
+            $('seal').disabled = true;
+            stage('a');
+            if (sound) rustle();
+            at(750, () => stage('a b'));
+            at(2000, () => {
+              stage('a c');
+              if (sound) rustle();
+            });
+            at(3300, () => {
+              $('words').inert = false;
+              $('words').focus({ preventScroll: true });
+            });
+          };
+          $('cardx').onclick = shut;
+          box.addEventListener('click', (e) => {
+            if (e.target === box || e.target === env) shut();
+          });
+          box.addEventListener('close', () => {
+            steps.forEach(clearTimeout);
+            steps = [];
+          });
+        }
+        const more = (on) => {
+          if (on) tunes(false);
+          $('panel').hidden = !on;
+          $('b-more').setAttribute('aria-expanded', on);
+          $('say').classList.add('off');
+        };
+        for (const k of ['lamp', 'heat', 'snow']) {
+          $('b-' + k).onclick = () => flip(k);
+          $('s-' + k).oninput = (e) => set({ [k]: +e.target.value });
+        }
+        $('s-vol').oninput = (e) => {
+          set({ vol: +e.target.value });
+          if (!sound && S.vol) toggleSound();
+        };
+        $('b-sound').onclick = toggleSound;
+        $('b-more').onclick = () => more($('panel').hidden);
+        $('moods').onclick = (e) => {
+          const m = MOODS[e.target.dataset.mood];
+          if (m) set(m);
+        };
+        $('pause').onclick = () => {
+          paused = !paused;
+          show();
+          wake();
+        };
+        $('bare').onclick = (e) => {
+          e.stopPropagation();
+          more(false);
+          tunes(false);
+          document.body.classList.add('bare');
+          say('Tap the screen or press Esc to bring the controls back');
+        };
+        if (!document.fullscreenEnabled) $('full').hidden = true;
+        $('full').onclick = async () => {
+          try {
+            document.fullscreenElement
+              ? await document.exitFullscreen()
+              : await document.documentElement.requestFullscreen();
+          } catch {
+            say('Full screen isn’t available here');
+          }
+        };
+        addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            document.body.classList.remove('bare');
+            more(false);
+            tunes(false);
+          }
+        });
+        addEventListener('resize', () => {
+          roamed = false;
+          layout();
+        });
+        layout();
+        show();
+        sayT = setTimeout(() => $('say').classList.add('off'), 6000);
+        boot().catch((e) => {
+          console.error(e);
+          cv.hidden = true;
+          say('WebGL is off in this browser, so you see a still picture');
+        });
+      }
+    </script>
+  </body>
+</html>
