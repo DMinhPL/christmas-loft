@@ -1295,238 +1295,271 @@
           }
         };
         // ---------- Music: a YouTube link. The player sits in the Music sheet; closing the sheet leaves the song playing ----------
-        const tube = {
-            id: '',
-            list: '',
-            state: 'idle',
-            frame: null,
-            timer: 0,
-            blocked: false,
+        const youtubePlayer = {
+            videoId: '',
+            playlistId: '',
+            state: 'idle', // idle, loading, playing, refused
+            iframe: null,
+            loadTimeout: 0,
+            embedBlocked: false, // this site doesn't let YouTube play inside the page
+            hasStartedPlaying: false,
+            isPlaying: false,
           },
-          YT = 'https://www.youtube-nocookie.com'; // state: idle, loading, playing, refused
-        const readTube = (s) => {
-          s = s.trim();
-          if (/^[\w-]{11}$/.test(s)) return { id: s, list: '' };
-          let u;
+          YOUTUBE_EMBED_ORIGIN = 'https://www.youtube-nocookie.com',
+          LAST_SONG_STORAGE_KEY = KEY + '-tube';
+        const parseYoutubeLink = (linkText) => {
+          linkText = linkText.trim();
+          if (/^[\w-]{11}$/.test(linkText))
+            return { videoId: linkText, playlistId: '' };
+          let url;
           try {
-            u = new URL(/^https?:/i.test(s) ? s : 'https://' + s);
+            url = new URL(
+              /^https?:/i.test(linkText) ? linkText : 'https://' + linkText,
+            );
           } catch {
             return null;
           }
-          const host = u.hostname.replace(/^(www|m|music)\./, '');
-          let id = '';
-          if (host === 'youtu.be') id = u.pathname.slice(1);
+          const host = url.hostname.replace(/^(www|m|music)\./, '');
+          let videoId = '';
+          if (host === 'youtu.be') videoId = url.pathname.slice(1);
           else if (host === 'youtube.com' || host === 'youtube-nocookie.com')
-            id =
-              u.searchParams.get('v') ||
-              (u.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]+)/) ||
+            videoId =
+              url.searchParams.get('v') ||
+              (url.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]+)/) ||
                 [])[1] ||
               '';
           else return null;
-          id = id.slice(0, 11);
-          const list = u.searchParams.get('list') || '';
-          return /^[\w-]{11}$/.test(id)
-            ? { id, list: /^(PL|OL|FL)[\w-]+$/.test(list) ? list : '' }
+          videoId = videoId.slice(0, 11);
+          const playlistId = url.searchParams.get('list') || '';
+          return /^[\w-]{11}$/.test(videoId)
+            ? {
+                videoId,
+                playlistId: /^(PL|OL|FL)[\w-]+$/.test(playlistId)
+                  ? playlistId
+                  : '',
+              }
             : null;
         }; // endless "mix" lists can't be embedded: just the song
-        const watchUrl = (r) =>
+        const youtubeWatchUrl = (song) =>
           'https://www.youtube.com/watch?v=' +
-          r.id +
-          (r.list ? '&list=' + r.list : '');
-        const tell = (func, ...args) => {
+          song.videoId +
+          (song.playlistId ? '&list=' + song.playlistId : '');
+        const sendPlayerCommand = (command, ...args) => {
           try {
-            tube.frame?.contentWindow.postMessage(
-              JSON.stringify({ event: 'command', func, args }),
-              YT,
+            youtubePlayer.iframe?.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func: command, args }),
+              YOUTUBE_EMBED_ORIGIN,
             );
           } catch {}
         };
-        const keep = (r) => {
+        const rememberLastSong = (song) => {
           try {
-            localStorage.setItem(KEY + '-tube', JSON.stringify(r));
+            localStorage.setItem(LAST_SONG_STORAGE_KEY, JSON.stringify(song));
           } catch {}
         };
-        const tubeShow = () => {
-          const p = $('song'),
-            r = readTube($('tubeurl').value);
-          p.textContent = '';
-          $('tubego').hidden = tube.blocked;
-          $('tubeopen').hidden = !tube.blocked;
-          if (r) $('tubeopen').href = watchUrl(r);
+        const renderMusicPanel = () => {
+          const statusLine = $('song'),
+            typedSong = parseYoutubeLink($('tubeurl').value);
+          statusLine.textContent = '';
+          $('tubego').hidden = youtubePlayer.embedBlocked;
+          $('tubeopen').hidden = !youtubePlayer.embedBlocked;
+          if (typedSong) $('tubeopen').href = youtubeWatchUrl(typedSong);
           else $('tubeopen').removeAttribute('href');
-          if (tube.blocked)
-            p.textContent =
+          if (youtubePlayer.embedBlocked)
+            statusLine.textContent =
               'This site doesn’t let YouTube play inside the page, so the song opens in its own tab. Come back here and it keeps playing.';
-          else if (tube.state === 'loading')
-            p.textContent = 'Starting the song…';
-          else if (tube.state === 'playing')
-            p.textContent = 'You can close this. The music keeps playing.';
-          else if (tube.state === 'refused') {
-            const a = document.createElement('a');
-            a.href = watchUrl(tube);
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.textContent = 'Open it on YouTube';
-            p.append(
+          else if (youtubePlayer.state === 'loading')
+            statusLine.textContent = 'Starting the song…';
+          else if (youtubePlayer.state === 'playing')
+            statusLine.textContent =
+              'You can close this. The music keeps playing.';
+          else if (youtubePlayer.state === 'refused') {
+            const openOnYoutubeLink = document.createElement('a');
+            openOnYoutubeLink.href = youtubeWatchUrl(youtubePlayer);
+            openOnYoutubeLink.target = '_blank';
+            openOnYoutubeLink.rel = 'noopener noreferrer';
+            openOnYoutubeLink.textContent = 'Open it on YouTube';
+            statusLine.append(
               'This song isn’t allowed to play on other sites. ',
-              a,
+              openOnYoutubeLink,
               ' or try another link.',
             );
           }
-          $('tubectl').hidden = !tube.frame;
+          $('tubectl').hidden = !youtubePlayer.iframe;
           $('b-music').classList.toggle(
             'on',
-            tube.state === 'playing' || tube.state === 'loading',
+            youtubePlayer.state === 'playing' ||
+              youtubePlayer.state === 'loading',
           );
         };
-        const tubeOff = (state = 'idle') => {
-          clearTimeout(tube.timer);
-          tube.frame?.remove();
-          tube.frame = null;
-          tube.state = state;
-          record.on = tube.on = false;
-          tubeShow();
+        const stopYoutubePlayer = (nextState = 'idle') => {
+          clearTimeout(youtubePlayer.loadTimeout);
+          youtubePlayer.iframe?.remove();
+          youtubePlayer.iframe = null;
+          youtubePlayer.state = nextState;
+          record.on = youtubePlayer.isPlaying = false;
+          renderMusicPanel();
         };
-        const tubeOn = (r) => {
-          tubeOff();
-          Object.assign(tube, { id: r.id, list: r.list });
-          keep(r);
-          tube.state = 'loading';
-          tube.heard = false;
-          const f = (tube.frame = document.createElement('iframe')),
-            q = new URLSearchParams({
+        const startYoutubePlayer = (song) => {
+          stopYoutubePlayer();
+          Object.assign(youtubePlayer, {
+            videoId: song.videoId,
+            playlistId: song.playlistId,
+          });
+          rememberLastSong(song);
+          youtubePlayer.state = 'loading';
+          youtubePlayer.hasStartedPlaying = false;
+          const playerIframe = (youtubePlayer.iframe =
+              document.createElement('iframe')),
+            embedParams = new URLSearchParams({
               autoplay: 1,
               playsinline: 1,
               enablejsapi: 1,
               rel: 0,
               loop: 1,
-              ...(r.list ? { list: r.list } : { playlist: r.id }),
+              ...(song.playlistId
+                ? { list: song.playlistId }
+                : { playlist: song.videoId }),
               ...(/^http/.test(location.origin)
                 ? { origin: location.origin }
                 : {}),
             });
-          f.title = 'YouTube player';
-          f.allow = 'autoplay; encrypted-media';
-          f.referrerPolicy = 'strict-origin-when-cross-origin';
-          f.src = YT + '/embed/' + r.id + '?' + q;
-          f.onload = () => {
+          playerIframe.title = 'YouTube player';
+          playerIframe.allow = 'autoplay; encrypted-media';
+          playerIframe.referrerPolicy = 'strict-origin-when-cross-origin';
+          playerIframe.src =
+            YOUTUBE_EMBED_ORIGIN +
+            '/embed/' +
+            song.videoId +
+            '?' +
+            embedParams;
+          playerIframe.onload = () => {
             try {
-              f.contentWindow.postMessage(
+              playerIframe.contentWindow.postMessage(
                 JSON.stringify({ event: 'listening', id: 1 }),
-                YT,
+                YOUTUBE_EMBED_ORIGIN,
               );
             } catch {}
           };
-          $('tubeslot').append(f);
-          tube.timer = setTimeout(() => {
-            if (tube.state === 'loading') {
-              tube.blocked = true;
-              tubeOff();
+          $('tubeslot').append(playerIframe);
+          youtubePlayer.loadTimeout = setTimeout(() => {
+            if (youtubePlayer.state === 'loading') {
+              youtubePlayer.embedBlocked = true;
+              stopYoutubePlayer();
             }
           }, 10000);
-          tubeShow();
+          renderMusicPanel();
         };
-        document.addEventListener('securitypolicyviolation', (e) => {
-          if (/youtube/.test(e.blockedURI)) {
-            tube.blocked = true;
-            tubeOff();
+        document.addEventListener('securitypolicyviolation', (violation) => {
+          if (/youtube/.test(violation.blockedURI)) {
+            youtubePlayer.embedBlocked = true;
+            stopYoutubePlayer();
           }
         });
-        addEventListener('message', (e) => {
+        addEventListener('message', (event) => {
           if (
-            !tube.frame ||
-            e.source !== tube.frame.contentWindow ||
-            !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)
+            !youtubePlayer.iframe ||
+            event.source !== youtubePlayer.iframe.contentWindow ||
+            !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(event.origin)
           )
             return;
-          let d;
+          let playerMessage;
           try {
-            d = JSON.parse(e.data);
+            playerMessage = JSON.parse(event.data);
           } catch {
             return;
           }
-          if (d.event === 'onError') return tubeOff('refused');
-          if (tube.state !== 'playing') {
-            tube.state = 'playing';
-            clearTimeout(tube.timer);
-            tell('setVolume', S.song);
-            tell('playVideo');
-            tubeShow();
+          if (playerMessage.event === 'onError')
+            return stopYoutubePlayer('refused');
+          if (youtubePlayer.state !== 'playing') {
+            youtubePlayer.state = 'playing';
+            clearTimeout(youtubePlayer.loadTimeout);
+            sendPlayerCommand('setVolume', S.song);
+            sendPlayerCommand('playVideo');
+            renderMusicPanel();
           }
-          const st = d.event === 'onStateChange' ? d.info : d.info?.playerState;
-          if (typeof st === 'number') {
-            if (st === 1) record.on = true;
-            else if (st !== 3) record.on = false;
-            tube.on = record.on;
+          const playerState =
+            playerMessage.event === 'onStateChange'
+              ? playerMessage.info
+              : playerMessage.info?.playerState; // YouTube: 1 playing, 3 buffering
+          if (typeof playerState === 'number') {
+            if (playerState === 1) record.on = true;
+            else if (playerState !== 3) record.on = false;
+            youtubePlayer.isPlaying = record.on;
             $('b-music').classList.toggle('on', record.on);
             wake();
           }
-          if (st === 1 && !tube.heard) {
-            tube.heard = true;
+          if (playerState === 1 && !youtubePlayer.hasStartedPlaying) {
+            youtubePlayer.hasStartedPlaying = true;
             setTimeout(() => {
-              if (tube.frame && !$('tunes').hidden) {
+              if (youtubePlayer.iframe && !$('tunes').hidden) {
                 tunes(false);
                 say('Music on');
               }
             }, 1200);
           }
         }); // once it is really playing, the sheet steps aside
-        let asked = false;
-        const probe = () => {
-          if (asked) return;
-          asked = true;
-          const f = document.createElement('iframe');
-          f.hidden = true;
-          f.src = YT + '/embed/';
-          f.setAttribute('aria-hidden', 'true');
-          document.body.append(f);
-          setTimeout(() => f.remove(), 1500);
+        let embedProbeSent = false;
+        const probeYoutubeEmbedAllowed = () => {
+          if (embedProbeSent) return;
+          embedProbeSent = true;
+          const probeIframe = document.createElement('iframe');
+          probeIframe.hidden = true;
+          probeIframe.src = YOUTUBE_EMBED_ORIGIN + '/embed/';
+          probeIframe.setAttribute('aria-hidden', 'true');
+          document.body.append(probeIframe);
+          setTimeout(() => probeIframe.remove(), 1500);
         }; // finds out early whether this site lets YouTube in
         $('tubeurl').oninput = () => {
           $('tubeurl').removeAttribute('aria-invalid');
-          tubeShow();
+          renderMusicPanel();
         };
-        const badLink = () => {
+        const showInvalidLinkMessage = () => {
           $('song').textContent =
             'That doesn’t look like a YouTube link. Copy it from the video’s Share button.';
           $('tubeurl').setAttribute('aria-invalid', 'true');
           $('tubeurl').focus();
         };
-        $('tubeform').onsubmit = (e) => {
-          e.preventDefault();
-          const r = readTube($('tubeurl').value);
-          if (!r) return badLink();
-          if (tube.blocked) {
-            keep(r);
+        $('tubeform').onsubmit = (submitEvent) => {
+          submitEvent.preventDefault();
+          const song = parseYoutubeLink($('tubeurl').value);
+          if (!song) return showInvalidLinkMessage();
+          if (youtubePlayer.embedBlocked) {
+            rememberLastSong(song);
             $('tubeopen').click();
-          } else tubeOn(r);
+          } else startYoutubePlayer(song);
         };
-        $('tubeopen').onclick = (e) => {
-          const r = readTube($('tubeurl').value);
-          if (!r) {
-            e.preventDefault();
-            badLink();
+        $('tubeopen').onclick = (clickEvent) => {
+          const song = parseYoutubeLink($('tubeurl').value);
+          if (!song) {
+            clickEvent.preventDefault();
+            showInvalidLinkMessage();
           } else {
-            keep(r);
+            rememberLastSong(song);
             record.on = true;
             tunes(false);
             say('Tap the record player when the music stops');
           }
         }; // the song is in another tab, which this page can't see: the record turns until it is tapped
-        $('tubestop').onclick = () => tubeOff();
-        $('s-song').oninput = (e) => {
-          set({ song: +e.target.value });
-          tell('setVolume', S.song);
+        $('tubestop').onclick = () => stopYoutubePlayer();
+        $('s-song').oninput = (sliderEvent) => {
+          set({ song: +sliderEvent.target.value });
+          sendPlayerCommand('setVolume', S.song);
         };
         try {
-          const o = JSON.parse(localStorage.getItem(KEY + '-tube')) || {};
-          if (/^[\w-]{11}$/.test(o.id))
-            $('tubeurl').value = watchUrl({
-              id: o.id,
-              list: /^[\w-]{10,60}$/.test(o.list) ? o.list : '',
+          const lastSong =
+            JSON.parse(localStorage.getItem(LAST_SONG_STORAGE_KEY)) || {};
+          const lastVideoId = lastSong.videoId ?? lastSong.id, // older saves used id / list
+            lastPlaylistId = lastSong.playlistId ?? lastSong.list;
+          if (/^[\w-]{11}$/.test(lastVideoId))
+            $('tubeurl').value = youtubeWatchUrl({
+              videoId: lastVideoId,
+              playlistId: /^[\w-]{10,60}$/.test(lastPlaylistId)
+                ? lastPlaylistId
+                : '',
             });
         } catch {}
-        tubeShow();
+        renderMusicPanel();
 
         const toggleSound = () => {
           try {
@@ -1898,8 +1931,8 @@
           {
             in: (x, y) => near(x, y, GEO.record),
             go: () => {
-              if (tube.frame) {
-                tell(record.on ? 'pauseVideo' : 'playVideo');
+              if (youtubePlayer.iframe) {
+                sendPlayerCommand(record.on ? 'pauseVideo' : 'playVideo');
                 say(record.on ? 'Music paused' : 'Music on');
               } else if (record.on) {
                 record.on = false;
@@ -2019,8 +2052,8 @@
           $('b-music').setAttribute('aria-expanded', on);
           if (on) {
             more(false);
-            probe();
-            if (!tube.frame && matchMedia('(pointer:fine)').matches)
+            probeYoutubeEmbedAllowed();
+            if (!youtubePlayer.iframe && matchMedia('(pointer:fine)').matches)
               $('tubeurl').focus();
           }
           $('say').classList.add('off');
