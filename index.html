@@ -1106,7 +1106,9 @@
           late: { lamp: 25, heat: 60, snow: 60 },
           party: { lamp: 150, heat: 135, snow: 145 },
         };
-        const S = { ...MOODS.cozy, vol: 60, song: 55 },
+        const DEFAULT_SOUND_ENABLED = true,
+          DEFAULT_MUSIC_ENABLED = true,
+          S = { ...MOODS.cozy, vol: 60, song: 55 },
           prev = { ...MOODS.cozy }; // prev: the level a switch goes back to
         try {
           const o = JSON.parse(localStorage.getItem(KEY)) || {};
@@ -1115,7 +1117,7 @@
         } catch {}
         for (const k in prev) if (S[k] > 0) prev[k] = S[k];
         let stayed = false,
-          sound = false,
+          sound = DEFAULT_SOUND_ENABLED,
           paused = matchMedia('(prefers-reduced-motion:reduce)').matches,
           sayT;
         const say = (s) => {
@@ -1559,6 +1561,7 @@
                 : '',
             });
         } catch {}
+        const defaultSong = parseYoutubeLink($('tubeurl').value);
         renderMusicPanel();
 
         const toggleSound = () => {
@@ -1573,6 +1576,32 @@
             say('This browser can’t play sound');
           }
         };
+        let defaultPlaybackUnlocked = false;
+        const unlockDefaultPlayback = () => {
+          if (defaultPlaybackUnlocked) return;
+          defaultPlaybackUnlocked = true;
+          if (sound) {
+            try {
+              audio();
+              ac.resume();
+              pops();
+              show();
+            } catch {
+              sound = false;
+              show();
+            }
+          }
+          if (youtubePlayer.iframe && !youtubePlayer.isPlaying)
+            sendPlayerCommand('playVideo');
+        };
+        addEventListener('pointerdown', unlockDefaultPlayback, {
+          capture: true,
+          once: true,
+        });
+        addEventListener('keydown', unlockDefaultPlayback, {
+          capture: true,
+          once: true,
+        });
         document.addEventListener('visibilitychange', () => {
           if (ac && sound) document.hidden ? ac.suspend() : ac.resume();
         });
@@ -2173,6 +2202,8 @@
           roamed = false;
           layout();
         });
+        if (DEFAULT_MUSIC_ENABLED && defaultSong)
+          startYoutubePlayer(defaultSong);
         layout();
         show();
         sayT = setTimeout(() => $('say').classList.add('off'), 6000);
