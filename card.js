@@ -6,20 +6,21 @@
    Để trống  ` `  nếu không muốn hiện dòng đó.
    ============================================================ */
 window.CARD = {
-
   // Chữ ngoài bìa thiệp
   cover: `Merry Christmas`,
 
   // Lời chào mở đầu
-  to: `Dear friend,`,
+  to: `Dear Santa,`,
 
   // Nội dung chính. Dài bao nhiêu cũng được, thiệp sẽ tự cuộn.
-  message: `Your message goes here.
+  message: `tired, send her peace.
+cold, send her warmth.
+bitter days, send her something sweet.
 
-Open the file card.js and write your own words in its place.`,
+and if she's already smiling,
+just let it last.`,
 
   // Ký tên
-  from: `With love`,
-
+  from: `to thusinh`,
 };
 /* ==================  HẾT PHẦN CẦN SỬA  ====================== */
